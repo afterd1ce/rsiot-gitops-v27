@@ -23,7 +23,7 @@ spec:
     spec:
       containers:
         - name: alerts
-          @3d8f4d3d9939f5fbe3d2bbf09cfc7da7491c6f
+          image: ghcr.io/afterd1ce/alerts:003d8f4d3d9939f5fbe3d2bbf09cfc7da7491c6f
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8107
