@@ -11,7 +11,7 @@ def main():
     path = Path(sys.argv[1])
     new_tag = sys.argv[2]
     text = path.read_text(encoding="utf-8")
-    pattern = re.compile(r"(image:\s*ghcr\.io/[^\s:]+/alerts:)\S+")
+    pattern = re.compile(r"(?m)^(\s*image:\s*ghcr\.io/[^\s:]+/alerts:)[^\s#]+")
     new_text, n = pattern.subn(r"\1" + new_tag, text)
     if n != 1:
         print(f"expected 1 match, got {n}", file=sys.stderr)
