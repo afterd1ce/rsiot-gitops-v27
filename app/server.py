@@ -5,7 +5,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 APP_NAME = "alerts"
 VARIANT = 27
 PORT = int(os.environ.get("PORT", "8107"))
-RELEASE_MESSAGE = os.environ.get("RELEASE_MESSAGE", "alerts v1")
+RELEASE_MESSAGE = os.environ.get("RELEASE_MESSAGE", "alerts v2")
 
 
 class Handler(BaseHTTPRequestHandler):
