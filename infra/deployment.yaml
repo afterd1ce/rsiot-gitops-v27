@@ -9,7 +9,7 @@ metadata:
     org.bstu.variant: "27"
     org.bstu.slug: "230259-v27"
 spec:
-  replicas: 2
+  replicas: 1
   selector:
     matchLabels:
       app: alerts
