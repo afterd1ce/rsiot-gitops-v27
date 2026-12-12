@@ -1,0 +1,56 @@
+name: gitops-ci
+on:
+  push:
+    branches: [main]
+    paths: [app/**]
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  build-push-bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run tests
+        working-directory: app
+        run: python -m unittest discover -s tests -v
+
+      - name: Login GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push
+        run: |
+          IMAGE=ghcr.io/${{ github.repository_owner }}/alerts:${{ github.sha }}
+          docker build -t "$IMAGE" app
+          docker push "$IMAGE"
+          echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
+
+      - name: Bump image tag in infra
+        run: |
+          python scripts/update_image.py infra/deployment.yaml "${GITHUB_SHA}"
+
+      - name: Commit and push bot bump
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add infra/deployment.yaml
+          if git diff --cached --quiet; then
+            echo "no change"
+          else
+            git commit -m "ci: bump alerts image to ${GITHUB_SHA}"
+            git push
+          fi

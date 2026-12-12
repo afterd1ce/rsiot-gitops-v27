@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: alerts
+  namespace: gitops27
+  labels:
+    app: alerts
+    org.bstu.course: RSIOT
+    org.bstu.variant: "27"
+    org.bstu.slug: "230259-v27"
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: alerts
+  template:
+    metadata:
+      labels:
+        app: alerts
+        org.bstu.course: RSIOT
+        org.bstu.variant: "27"
+        org.bstu.slug: "230259-v27"
+    spec:
+      containers:
+        - name: alerts
+          image: ghcr.io/afterd1ce/alerts:bootstrap
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8107
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8107
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8107
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
